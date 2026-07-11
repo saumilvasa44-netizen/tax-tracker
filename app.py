@@ -9,31 +9,31 @@ st.set_page_config(
     page_icon="💰"
 )
 
-# Custom CSS for dark theme with interactive elements
+# Custom CSS for light theme with interactive elements
 st.markdown("""
 <style>
     /* Main container styling */
     .stApp {
-        background-color: #0E1117;
+        background-color: #F8FAFC;
     }
     .main {
-        background: linear-gradient(135deg, #0E1117 0%, #1A1E27 100%);
+        background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%);
         padding: 0;
     }
     
     /* Card styling */
     .card {
-        background: linear-gradient(145deg, #1A1E27, #14171F);
+        background: white;
         border-radius: 16px;
         padding: 20px;
         margin: 10px 0;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-        border: 1px solid #2A2E3A;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: 1px solid #E2E8F0;
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
     }
     
     /* Header styling */
@@ -44,7 +44,7 @@ st.markdown("""
         border-radius: 0 0 24px 24px;
         margin: -20px -20px 20px -20px;
         text-align: center;
-        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
     }
     
     /* Section headers */
@@ -68,21 +68,21 @@ st.markdown("""
         border: 2px dashed #667eea;
         border-radius: 12px;
         padding: 20px;
-        background: #1A1E27;
+        background: white;
         transition: border-color 0.3s ease, background 0.3s ease;
     }
     .stFileUploader:hover {
         border-color: #00D9A0;
-        background: #1E2330;
+        background: #F8FAFC;
     }
     
     /* Metric cards */
     [data-testid="stMetric"] {
-        background: linear-gradient(145deg, #1A1E27, #14171F);
+        background: white;
         border-radius: 16px;
         padding: 20px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-        border: 1px solid #2A2E3A;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: 1px solid #E2E8F0;
     }
     
     /* Success messages */
@@ -104,18 +104,18 @@ st.markdown("""
     /* Number input styling */
     [data-testid="stNumberInput"] {
         border-radius: 12px;
-        background: #1A1E27;
+        background: white;
     }
     
     /* Select box styling */
     [data-testid="stSelectbox"] {
         border-radius: 12px;
-        background: #1A1E27;
+        background: white;
     }
     
     /* Progress bar styling */
     .progress-container {
-        background: #2A2E3A;
+        background: #E2E8F0;
         border-radius: 10px;
         height: 8px;
         margin: 10px 0;
@@ -123,14 +123,14 @@ st.markdown("""
     
     /* Footer styling */
     .footer {
-        background: linear-gradient(145deg, #1A1E27, #14171F);
+        background: white;
         border-radius: 12px;
         padding: 15px;
         margin-top: 20px;
         text-align: center;
         font-size: 12px;
-        color: #9CA3AF;
-        border: 1px solid #2A2E3A;
+        color: #475569;
+        border: 1px solid #E2E8F0;
     }
     
     /* Interactive elements */
@@ -181,7 +181,7 @@ st.markdown("""
     /* Category headers */
     .category-header {
         background: linear-gradient(90deg, #00D9A0, #00B4D8);
-        color: #0E1117;
+        color: #0F172A;
         padding: 10px 20px;
         border-radius: 10px;
         margin: 15px 0;
@@ -215,7 +215,7 @@ with st.expander("⚠️ Important Disclaimer", expanded=False):
 
 st.markdown("""
 <div class="card">
-    <p style="margin: 0; color: #9CA3AF; font-size: 14px;">
+    <p style="margin: 0; color: #475569; font-size: 14px;">
         📱 Select your financial year and upload documents to get started
     </p>
 </div>
@@ -301,7 +301,7 @@ st.markdown("""
 
 with st.expander("📄 Upload Payslips", expanded=False):
     st.markdown("""
-    <p style="margin: 0 0 15px 0; color: #9CA3AF; font-size: 14px;">
+    <p style="margin: 0 0 15px 0; color: #475569; font-size: 14px;">
         Upload one or more monthly payslips (PDF). Their gross earnings will be summed.
     </p>
     """, unsafe_allow_html=True)
@@ -460,7 +460,7 @@ st.markdown("""
 
 with st.expander("✏️ Edit Figures", expanded=True):
     st.markdown("""
-    <p style="margin: 0 0 15px 0; color: #9CA3AF; font-size: 14px;">
+    <p style="margin: 0 0 15px 0; color: #475569; font-size: 14px;">
         Pre-filled where extraction succeeded. Edit anything that looks wrong.
     </p>
     """, unsafe_allow_html=True)
@@ -635,7 +635,7 @@ with c2:
 
 st.markdown("""
 <div class="footer">
-    <p style="margin: 0; font-size: 12px; color: #9CA3AF;">
+    <p style="margin: 0; font-size: 12px; color: #475569;">
         📝 <strong>Notes:</strong> Extraction is best-effort text pattern matching and can miss or misread figures depending on your document's layout — always cross-check before relying on this. Calculation does not account for capital gains, house property income/loss, surcharge on very high incomes, or marginal relief nuances. For personal tracking only.
     </p>
 </div>

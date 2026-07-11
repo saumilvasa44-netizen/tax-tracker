@@ -3,17 +3,136 @@ import io
 import streamlit as st
 import pdfplumber
 
-st.set_page_config(page_title="ITR Tax Tracker (New Regime)", layout="centered")
-
-st.title("Personal ITR Tax Tracker — New Regime")
-st.caption(
-    "For personal tracking only — not a substitute for filing your actual ITR or "
-    "advice from a CA. Upload your documents below; figures are auto-extracted "
-    "where possible, but PDF formats vary a lot between employers/portals, so "
-    "**please verify every pre-filled number before trusting the result.**"
+st.set_page_config(
+    page_title="ITR Tax Tracker (New Regime)",
+    layout="centered",
+    page_icon="💰"
 )
 
-FY = st.selectbox("Financial Year", ["FY 2025-26 (AY 2026-27)", "FY 2024-25 (AY 2025-26)"])
+# Custom CSS for mobile-app-like appearance
+st.markdown("""
+<style>
+    /* Main container styling */
+    .main {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 0;
+    }
+    
+    /* Card styling */
+    .card {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        margin: 10px 0;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e5e7eb;
+    }
+    
+    /* Header styling */
+    .app-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px 20px;
+        border-radius: 0 0 24px 24px;
+        margin: -20px -20px 20px -20px;
+        text-align: center;
+    }
+    
+    /* Section headers */
+    .section-header {
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 12px;
+        margin: 20px 0 15px 0;
+        font-weight: 600;
+        display: flex;
+    }
+    
+    /* Upload button styling */
+    .stFileUploader {
+        border: 2px dashed #667eea;
+        border-radius: 12px;
+        padding: 20px;
+    }
+    
+    /* Metric cards */
+    [data-testid="stMetric"] {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Success messages */
+    .stSuccess {
+        background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+        border-radius: 12px;
+        padding: 15px;
+        color: white;
+    }
+    
+    /* Info messages */
+    .stInfo {
+        background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+        border-radius: 12px;
+        padding: 15px;
+        color: white;
+    }
+    
+    /* Number input styling */
+    [data-testid="stNumberInput"] {
+        border-radius: 12px;
+    }
+    
+    /* Select box styling */
+    [data-testid="stSelectbox"] {
+        border-radius: 12px;
+    }
+    
+    /* Progress bar styling */
+    .progress-container {
+        background: #e5e7eb;
+        border-radius: 10px;
+        height: 8px;
+        margin: 10px 0;
+    }
+    
+    /* Footer styling */
+    .footer {
+        background: #f3f4f6;
+        border-radius: 12px;
+        padding: 15px;
+        margin-top: 20px;
+        text-align: center;
+        font-size: 12px;
+        color: #6b7280;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+# App Header
+st.markdown("""
+<div class="app-header">
+    <h1 style="margin: 0; font-size: 28px;">💰 ITR Tax Tracker</h1>
+    <p style="margin: 10px 0 0 0; opacity: 0.9;">New Regime • Smart & Simple</p>
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="card">
+    <p style="margin: 0; color: #6b7280; font-size: 14px;">
+        📱 For personal tracking only — not a substitute for filing your actual ITR or advice from a CA.
+        Upload your documents below; figures are auto-extracted where possible, but PDF formats vary a lot between employers/portals, so <strong>please verify every pre-filled number before trusting the result.</strong>
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
+FY = st.selectbox(
+    "📅 Financial Year",
+    ["FY 2025-26 (AY 2026-27)", "FY 2024-25 (AY 2025-26)"],
+    label_visibility="collapsed"
+)
 
 # ---------------------------------------------------------------------------
 # PDF TEXT EXTRACTION HELPERS
@@ -80,10 +199,27 @@ TIS_TOTAL_TDS_PATTERNS = [
 # ---------------------------------------------------------------------------
 # SECTION 1: Payslips
 # ---------------------------------------------------------------------------
-st.header("1. Payslips")
+st.markdown("""
+<div class="section-header">
+    <span style="font-size: 24px; margin-right: 10px;">📄</span>
+    <span>1. Payslips</span>
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="card">
+    <p style="margin: 0 0 15px 0; color: #6b7280; font-size: 14px;">
+        Upload one or more monthly payslips (PDF). Their gross earnings will be summed.
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
 payslip_files = st.file_uploader(
-    "Upload one or more monthly payslips (PDF). Their gross earnings will be summed.",
-    type=["pdf"], accept_multiple_files=True, key="payslips",
+    "📤 Upload payslips",
+    type=["pdf"], 
+    accept_multiple_files=True, 
+    key="payslips",
+    label_visibility="collapsed"
 )
 
 payslip_gross_sum = 0.0
@@ -96,15 +232,35 @@ if payslip_files:
             payslip_gross_sum += amt
             payslip_months_found += 1
     if payslip_months_found:
-        st.success(f"Extracted gross earnings from {payslip_months_found} of {len(payslip_files)} payslip(s). Running total: ₹{payslip_gross_sum:,.0f}")
+        st.markdown(f"""
+        <div class="card" style="background: linear-gradient(90deg, #10b981 0%, #059669 100%); color: white;">
+            <p style="margin: 0; font-size: 16px;">✅ Extracted from {payslip_months_found} of {len(payslip_files)} payslip(s)</p>
+            <p style="margin: 5px 0 0 0; font-size: 20px; font-weight: bold;">₹{payslip_gross_sum:,.0f}</p>
+        </div>
+        """, unsafe_allow_html=True)
     else:
-        st.info("Couldn't auto-detect gross earnings in the uploaded payslip(s) — enter the annual figure manually below.")
+        st.markdown("""
+        <div class="card" style="background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%); color: white;">
+            <p style="margin: 0; font-size: 14px;">⚠️ Couldn't auto-detect gross earnings — enter manually below</p>
+        </div>
+        """, unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
 # SECTION 2: Form 16
 # ---------------------------------------------------------------------------
-st.header("2. Form 16")
-form16_file = st.file_uploader("Upload Form 16 (PDF)", type=["pdf"], key="form16")
+st.markdown("""
+<div class="section-header">
+    <span style="font-size: 24px; margin-right: 10px;">📋</span>
+    <span>2. Form 16</span>
+</div>
+""", unsafe_allow_html=True)
+
+form16_file = st.file_uploader(
+    "📤 Upload Form 16",
+    type=["pdf"], 
+    key="form16",
+    label_visibility="collapsed"
+)
 
 form16_gross = None
 form16_tds = None
@@ -113,15 +269,34 @@ if form16_file:
     form16_gross = find_amount(text, GROSS_SALARY_PATTERNS)
     form16_tds = find_amount(text, TDS_SALARY_PATTERNS)
     if form16_gross or form16_tds:
-        st.success("Extracted from Form 16 — please verify below.")
+        st.markdown("""
+        <div class="card" style="background: linear-gradient(90deg, #10b981 0%, #059669 100%); color: white;">
+            <p style="margin: 0; font-size: 16px;">✅ Extracted from Form 16 — please verify below</p>
+        </div>
+        """, unsafe_allow_html=True)
     else:
-        st.info("Couldn't auto-detect figures in Form 16 — enter manually below.")
+        st.markdown("""
+        <div class="card" style="background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%); color: white;">
+            <p style="margin: 0; font-size: 14px;">⚠️ Couldn't auto-detect figures — enter manually below</p>
+        </div>
+        """, unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
 # SECTION 3: AIS
 # ---------------------------------------------------------------------------
-st.header("3. AIS (Annual Information Statement)")
-ais_file = st.file_uploader("Upload AIS (PDF)", type=["pdf"], key="ais")
+st.markdown("""
+<div class="section-header">
+    <span style="font-size: 24px; margin-right: 10px;">📊</span>
+    <span>3. AIS (Annual Information Statement)</span>
+</div>
+""", unsafe_allow_html=True)
+
+ais_file = st.file_uploader(
+    "📤 Upload AIS",
+    type=["pdf"], 
+    key="ais",
+    label_visibility="collapsed"
+)
 
 ais_sb_interest = None
 ais_fd_interest = None
@@ -132,48 +307,142 @@ if ais_file:
     ais_fd_interest = find_amount(text, FD_INTEREST_PATTERNS)
     ais_dividend = find_amount(text, DIVIDEND_PATTERNS)
     if any([ais_sb_interest, ais_fd_interest, ais_dividend]):
-        st.success("Extracted from AIS — please verify below.")
+        st.markdown("""
+        <div class="card" style="background: linear-gradient(90deg, #10b981 0%, #059669 100%); color: white;">
+            <p style="margin: 0; font-size: 16px;">✅ Extracted from AIS — please verify below</p>
+        </div>
+        """, unsafe_allow_html=True)
     else:
-        st.info("Couldn't auto-detect figures in AIS — enter manually below.")
+        st.markdown("""
+        <div class="card" style="background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%); color: white;">
+            <p style="margin: 0; font-size: 14px;">⚠️ Couldn't auto-detect figures — enter manually below</p>
+        </div>
+        """, unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
 # SECTION 4: TIS
 # ---------------------------------------------------------------------------
-st.header("4. TIS (Taxpayer Information Summary)")
-tis_file = st.file_uploader("Upload TIS (PDF)", type=["pdf"], key="tis")
+st.markdown("""
+<div class="section-header">
+    <span style="font-size: 24px; margin-right: 10px;">📈</span>
+    <span>4. TIS (Taxpayer Information Summary)</span>
+</div>
+""", unsafe_allow_html=True)
+
+tis_file = st.file_uploader(
+    "📤 Upload TIS",
+    type=["pdf"], 
+    key="tis",
+    label_visibility="collapsed"
+)
 
 tis_total_tds = None
 if tis_file:
     text = extract_text(tis_file)
     tis_total_tds = find_amount(text, TIS_TOTAL_TDS_PATTERNS)
     if tis_total_tds:
-        st.success("Extracted from TIS — please verify below.")
+        st.markdown("""
+        <div class="card" style="background: linear-gradient(90deg, #10b981 0%, #059669 100%); color: white;">
+            <p style="margin: 0; font-size: 16px;">✅ Extracted from TIS — please verify below</p>
+        </div>
+        """, unsafe_allow_html=True)
     else:
-        st.info("Couldn't auto-detect a TDS/TCS total in TIS — enter manually below.")
+        st.markdown("""
+        <div class="card" style="background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%); color: white;">
+            <p style="margin: 0; font-size: 14px;">⚠️ Couldn't auto-detect TDS/TCS total — enter manually below</p>
+        </div>
+        """, unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
 # SECTION 5: Confirm / edit the extracted figures
 # ---------------------------------------------------------------------------
-st.header("5. Confirm figures before calculating")
-st.caption("Pre-filled where extraction succeeded. Edit anything that looks wrong.")
+st.markdown("""
+<div class="section-header">
+    <span style="font-size: 24px; margin-right: 10px;">✏️</span>
+    <span>5. Confirm figures before calculating</span>
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="card">
+    <p style="margin: 0 0 15px 0; color: #6b7280; font-size: 14px;">
+        Pre-filled where extraction succeeded. Edit anything that looks wrong.
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="card">
+    <h3 style="margin: 0 0 15px 0; color: #667eea; font-size: 18px;">💼 Income Details</h3>
+</div>
+""", unsafe_allow_html=True)
 
 default_gross = form16_gross or payslip_gross_sum or 0.0
-gross_salary = st.number_input("Gross salary (annual)", min_value=0.0, step=1000.0, value=float(default_gross))
-
-nps_employer = st.number_input(
-    "Employer NPS contribution — 80CCD(2) (only deduction allowed under New Regime, if applicable)",
-    min_value=0.0, step=1000.0, value=0.0,
+gross_salary = st.number_input(
+    "💰 Gross salary (annual)", 
+    min_value=0.0, 
+    step=1000.0, 
+    value=float(default_gross)
 )
 
-sb_interest = st.number_input("Savings bank interest (from AIS)", min_value=0.0, step=500.0, value=float(ais_sb_interest or 0.0))
-fd_interest = st.number_input("FD / deposit interest (from AIS)", min_value=0.0, step=500.0, value=float(ais_fd_interest or 0.0))
-dividend_income = st.number_input("Dividend income (from AIS)", min_value=0.0, step=500.0, value=float(ais_dividend or 0.0))
+nps_employer = st.number_input(
+    "🏦 Employer NPS contribution — 80CCD(2) (only deduction allowed under New Regime)",
+    min_value=0.0, 
+    step=1000.0, 
+    value=0.0,
+)
+
+st.markdown("""
+<div class="card">
+    <h3 style="margin: 0 0 15px 0; color: #667eea; font-size: 18px;">📊 Other Income (from AIS)</h3>
+</div>
+""", unsafe_allow_html=True)
+
+sb_interest = st.number_input(
+    "🏧 Savings bank interest", 
+    min_value=0.0, 
+    step=500.0, 
+    value=float(ais_sb_interest or 0.0)
+)
+fd_interest = st.number_input(
+    "📈 FD / deposit interest", 
+    min_value=0.0, 
+    step=500.0, 
+    value=float(ais_fd_interest or 0.0)
+)
+dividend_income = st.number_input(
+    "📈 Dividend income", 
+    min_value=0.0, 
+    step=500.0, 
+    value=float(ais_dividend or 0.0)
+)
+
+st.markdown("""
+<div class="card">
+    <h3 style="margin: 0 0 15px 0; color: #667eea; font-size: 18px;">💳 Tax Payments</h3>
+</div>
+""", unsafe_allow_html=True)
 
 default_tds = form16_tds or 0.0
 default_tds_other = tis_total_tds or 0.0
-tds_salary = st.number_input("TDS on salary (Form 16)", min_value=0.0, step=500.0, value=float(default_tds))
-tds_other = st.number_input("TDS/TCS on other income (AIS / TIS)", min_value=0.0, step=500.0, value=float(default_tds_other))
-advance_tax = st.number_input("Advance tax / self-assessment tax paid, if any", min_value=0.0, step=500.0, value=0.0)
+tds_salary = st.number_input(
+    "✂️ TDS on salary (Form 16)", 
+    min_value=0.0, 
+    step=500.0, 
+    value=float(default_tds)
+)
+tds_other = st.number_input(
+    "✂️ TDS/TCS on other income (AIS / TIS)", 
+    min_value=0.0, 
+    step=500.0, 
+    value=float(default_tds_other)
+)
+advance_tax = st.number_input(
+    "💵 Advance tax / self-assessment tax paid", 
+    min_value=0.0, 
+    step=500.0, 
+    value=0.0
+)
 
 # ---------------------------------------------------------------------------
 # CALCULATION — New Regime only
@@ -222,23 +491,58 @@ net_payable = tax_with_cess - total_tds_paid
 # ---------------------------------------------------------------------------
 # RESULTS
 # ---------------------------------------------------------------------------
-st.header("Result")
+st.markdown("""
+<div class="section-header">
+    <span style="font-size: 24px; margin-right: 10px;">🎯</span>
+    <span>Results</span>
+</div>
+""", unsafe_allow_html=True)
 
-c1, c2, c3 = st.columns(3)
-c1.metric("Taxable income", f"₹{taxable_income:,.0f}")
-c2.metric("Tax + cess", f"₹{tax_with_cess:,.0f}")
-if net_payable > 0:
-    c3.metric("Net payable", f"₹{net_payable:,.0f}")
-elif net_payable < 0:
-    c3.metric("Net refundable", f"₹{-net_payable:,.0f}")
-else:
-    c3.metric("Net", "₹0")
+# Result cards with gradient backgrounds
+st.markdown(f"""
+<div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center;">
+    <p style="margin: 0; font-size: 14px; opacity: 0.9;">Taxable Income</p>
+    <p style="margin: 5px 0 0 0; font-size: 32px; font-weight: bold;">₹{taxable_income:,.0f}</p>
+</div>
+""", unsafe_allow_html=True)
 
-st.divider()
-st.caption(
-    "Notes: extraction is best-effort text pattern matching and can miss or "
-    "misread figures depending on your document's layout — always cross-check "
-    "before relying on this. Calculation does not account for capital gains, "
-    "house property income/loss, surcharge on very high incomes, or marginal "
-    "relief nuances. For personal tracking only."
-)
+c1, c2 = st.columns(2)
+
+with c1:
+    if net_payable > 0:
+        st.markdown(f"""
+        <div class="card" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; text-align: center;">
+            <p style="margin: 0; font-size: 14px; opacity: 0.9;">Net Payable</p>
+            <p style="margin: 5px 0 0 0; font-size: 28px; font-weight: bold;">₹{net_payable:,.0f}</p>
+        </div>
+        """, unsafe_allow_html=True)
+    elif net_payable < 0:
+        st.markdown(f"""
+        <div class="card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; text-align: center;">
+            <p style="margin: 0; font-size: 14px; opacity: 0.9;">Net Refundable</p>
+            <p style="margin: 5px 0 0 0; font-size: 28px; font-weight: bold;">₹{-net_payable:,.0f}</p>
+        </div>
+        """, unsafe_allow_html=True)
+    else:
+        st.markdown("""
+        <div class="card" style="background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%); color: white; text-align: center;">
+            <p style="margin: 0; font-size: 14px; opacity: 0.9;">Net</p>
+            <p style="margin: 5px 0 0 0; font-size: 28px; font-weight: bold;">₹0</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+with c2:
+    st.markdown(f"""
+    <div class="card" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; text-align: center;">
+        <p style="margin: 0; font-size: 14px; opacity: 0.9;">Tax + Cess</p>
+        <p style="margin: 5px 0 0 0; font-size: 28px; font-weight: bold;">₹{tax_with_cess:,.0f}</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+st.markdown("""
+<div class="footer">
+    <p style="margin: 0; font-size: 12px; color: #6b7280;">
+        📝 <strong>Notes:</strong> Extraction is best-effort text pattern matching and can miss or misread figures depending on your document's layout — always cross-check before relying on this. Calculation does not account for capital gains, house property income/loss, surcharge on very high incomes, or marginal relief nuances. For personal tracking only.
+    </p>
+</div>
+""", unsafe_allow_html=True)
